@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NelFlix - Conteúdo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilo personalizado para a fonte */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Estilos para a barra de pesquisa */
+        #search-bar {
+            background-color: #1f2937;
+            border: 1px solid #4b5563;
+            color: #d1d5db;
+            padding: 0.75rem 1rem;
+            border-radius: 9999px;
+            width: 100%;
+            max-width: 400px;
+            transition: all 0.3s ease;
+        }
+        #search-bar:focus {
+            outline: none;
+            border-color: #ef4444;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.5);
+        }
+        /* Estilo para a imagem de capa do filme */
+        .filme-card img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            display: block;
+        }
+        .filme-card {
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+            transition: transform 0.2s ease;
+        }
+        .filme-card:hover {
+            transform: scale(1.03);
+            z-index: 10;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+        }
+        /* Estilos para o modal (pop-up) de detalhes do filme */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            background-color: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background-color: #1f2937;
+            padding: 2rem;
+            border-radius: 1rem;
+            width: 90%;
+            max-width: 800px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s ease-out;
+            margin-top: 50px;
+            margin-bottom: 50px;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Estilo para a seção de carrossel com scroll horizontal */
+        .carousel-container {
+            overflow-x: auto;
+            white-space: nowrap;
+            padding-bottom: 1rem;
+            -webkit-overflow-scrolling: touch;
+        }
+        .carousel-container::-webkit-scrollbar {
+            height: 8px;
+        }
+        .carousel-container::-webkit-scrollbar-thumb {
+            background: #4b5563;
+            border-radius: 10px;
+        }
+        .carousel-container::-webkit-scrollbar-track {
+            background: #1f2937;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 p-8">
+
+    <!-- Cabeçalho com o logo, informações do perfil e barra de pesquisa -->
+    <header class="flex flex-col md:flex-row justify-between items-center mb-10 space-y-4 md:space-y-0">
+        <div class="flex items-center space-x-6">
+            <a href="index.html" class="text-3xl font-bold text-red-600">NelFlix</a>
+            <div id="perfil-info" class="flex items-center space-x-2">
+                <img id="perfil-icone" src="" alt="Ícone de Perfil" class="w-10 h-10 rounded-full border-2 border-red-600">
+                <span id="perfil-nome" class="font-semibold text-lg"></span>
+            </div>
+        </div>
+        <input type="text" id="search-bar" placeholder="Pesquisar filmes e séries...">
+        <a href="perfis.html" class="text-gray-400 hover:text-red-500 transition-colors">Trocar Perfil</a>
+    </header>
+
+    <!-- Seções de filmes por categoria -->
+    <main id="main-content">
+        <!-- As seções de filmes serão geradas dinamicamente pelo JavaScript -->
+    </main>
+
+    <!-- Modal para exibir os detalhes do filme -->
+    <div id="filme-modal" class="modal">
+        <div class="modal-content text-left">
+            <button id="close-modal" class="absolute top-4 right-4 text-gray-400 hover:text-red-500 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            <div class="flex flex-col md:flex-row items-center md:items-start gap-8">
+                <img id="modal-capa" src="" alt="Capa do filme" class="w-full md:w-1/3 rounded-lg shadow-lg">
+                <div class="flex-1">
+                    <h2 id="modal-titulo" class="text-4xl font-bold mb-2"></h2>
+                    <p id="modal-classificacao" class="text-md text-gray-400 mb-4"></p>
+                    <p id="modal-sinopse" class="text-gray-300 leading-relaxed mb-6"></p>
+                    <p id="modal-qualidade" class="text-sm font-medium text-gray-500 mb-4"></p>
+                    
+                    <!-- Avaliação por estrelas -->
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-gray-200 mb-2">Avalie este título:</h3>
+                        <div id="rating-stars" class="flex space-x-2 text-3xl cursor-pointer">
+                            <!-- Estrelas serão criadas com JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <!-- Botão de Play -->
+                    <button id="play-button" class="w-full md:w-auto bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-8 rounded-full transition-colors duration-300 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+                        </svg>
+                        Assistir
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Função utilitária para calcular a idade a partir da data de nascimento
+        function calcularIdade(dataNascimento) {
+            const hoje = new Date();
+            const nascimento = new Date(dataNascimento);
+            let idade = hoje.getFullYear() - nascimento.getFullYear();
+            const mes = hoje.getMonth() - nascimento.getMonth();
+            if (mes < 0 || (mes === 0 && hoje.getDate() < nascimento.getDate())) {
+                idade--;
+            }
+            return idade;
+        }
+
+        // --- Catálogo de Filmes e Séries ---
+        // Você pode adicionar mais filmes e séries a esta lista.
+        // Certifique-se de preencher todos os campos (id, título, capa, etc.)
+        const filmesCatalogo = [
+            // --- Categoria Ação ---
+            { id: 1, titulo: "Impacto Iminente", capa: "https://placehold.co/400x600/6b7280/1f2937?text=Impacto+Iminente", classificacao: 14, sinopse: "Uma equipe de elite deve desarmar uma bomba nuclear antes que ela destrua a cidade. Ação e adrenalina do começo ao fim.", categorias: ["Ação", "Suspense"], plano_minimo: "basic" },
+            { id: 2, titulo: "O Caçador da Meia-Noite", capa: "https://placehold.co/400x600/4b5563/1f2937?text=Caçador+Meia-Noite", classificacao: 16, sinopse: "Um vigilante misterioso persegue criminosos nas sombras de uma metrópole, mas um novo inimigo surge com habilidades sobrenaturais.", categorias: ["Ação", "Fantasia"], plano_minimo: "premium" },
+            { id: 3, titulo: "Vingança Final", capa: "https://placehold.co/400x600/374151/1f2937?text=Vingança+Final", classificacao: 18, sinopse: "Um ex-agente de operações especiais retorna para vingar a morte de sua família, enfrentando um sindicato do crime poderoso.", categorias: ["Ação", "Crime"], plano_minimo: "gold" },
+            { id: 4, titulo: "A Lenda do Dragão", capa: "https://placehold.co/400x600/4a5568/1f2937?text=Lenda+do+Dragão", classificacao: 10, sinopse: "Em um mundo de magia, uma jovem aldeã descobre que ela é a única que pode se comunicar com um dragão lendário para salvar seu reino.", categorias: ["Ação", "Aventura", "Fantasia"], plano_minimo: "basic" },
+            { id: 5, titulo: "Corrida Mortal", capa: "https://placehold.co/400x600/718096/1f2937?text=Corrida+Mortal", classificacao: 14, sinopse: "Um piloto de corrida é forçado a participar de um torneio de corridas clandestinas para salvar sua vida. Cada corrida é mais perigosa que a anterior.", categorias: ["Ação", "Esporte"], plano_minimo: "premium" },
+            // --- Categoria Comédia ---
+            { id: 6, titulo: "Férias Inesquecíveis", capa: "https://placehold.co/400x600/ef4444/fee2e2?text=Férias+Inesquecíveis", classificacao: 0, sinopse: "Uma família disfuncional ganha uma viagem para um paraíso tropical e vive uma série de desventuras hilárias.", categorias: ["Comédia"], plano_minimo: "basic" },
+            { id: 7, titulo: "O Desastre Perfeito", capa: "https://placehold.co/400x600/ef4444/fee2e2?text=Desastre+Perfeito", classificacao: 12, sinopse: "Dois amigos planejam a festa mais épica do ano, mas tudo dá errado de uma forma inacreditavelmente cômica.", categorias: ["Comédia", "Adolescente"], plano_minimo: "premium" },
+            { id: 8, titulo: "Casamento Maluco", capa: "https://placehold.co/400x600/ef4444/fee2e2?text=Casamento+Maluco", classificacao: 10, sinopse: "Um casal tenta planejar o casamento dos sonhos, mas a intervenção de suas famílias excêntricas transforma o evento em um circo de horrores engraçado.", categorias: ["Comédia", "Romance"], plano_minimo: "gold" },
+            { id: 9, titulo: "O Chef Maluco", capa: "https://placehold.co/400x600/f87171/fee2e2?text=Chef+Maluco", classificacao: 0, sinopse: "Um chef renomado perde a memória e tem que se reinventar em uma pequena lanchonete de beira de estrada, criando pratos inusitados.", categorias: ["Comédia"], plano_minimo: "basic" },
+            // --- Categoria Suspense ---
+            { id: 10, titulo: "O Enigma do Tempo", capa: "https://placehold.co/400x600/e53e3e/fee2e2?text=Enigma+do+Tempo", classificacao: 14, sinopse: "Um detetive deve desvendar um crime que ainda não aconteceu, seguindo pistas deixadas por uma vítima do futuro. O tempo está se esgotando.", categorias: ["Suspense", "Ficção Científica"], plano_minimo: "premium" },
+            { id: 11, titulo: "A Casa no Penhasco", capa: "https://placehold.co/400x600/e50914/ffffff?text=Casa+Penhasco", classificacao: 16, sinopse: "Uma família se muda para uma casa isolada e descobre que ela tem um passado sombrio e terríveis segredos escondidos nas paredes.", categorias: ["Suspense", "Terror"], plano_minimo: "gold" },
+            { id: 12, titulo: "O Último Testemunho", capa: "https://placehold.co/400x600/e50914/ffffff?text=Ultimo+Testemunho", classificacao: 14, sinopse: "Uma única testemunha de um assassinato brutal deve fugir do criminoso e da polícia para provar sua inocência antes que seja tarde demais.", categorias: ["Suspense", "Crime"], plano_minimo: "basic" },
+            // --- Adicione mais filmes aqui para expandir o catálogo ---
+            { id: 13, titulo: "Reino das Sombras", capa: "https://placehold.co/400x600/e50914/ffffff?text=Reino+Sombras", classificacao: 18, sinopse: "Um épico de fantasia onde o novo rei é forçado a lutar contra um antigo mal que ameaça mergulhar seu mundo nas sombras para sempre. Apenas para adultos.", categorias: ["Ação", "Fantasia"], plano_minimo: "gold" },
+            { id: 14, titulo: "A Dama de Preto", capa: "https://placehold.co/400x600/e50914/ffffff?text=Dama+de+Preto", classificacao: 16, sinopse: "Uma equipe de elite de soldados deve lutar contra uma força alienígena que está causando o caos em todo o planeta.", categorias: ["Ação", "Ficção Científica"], plano_minimo: "gold" },
+            { id: 15, titulo: "A Teoria da Relatividade", capa: "https://placehold.co/400x600/e50914/ffffff?text=Teoria+Relatividade", classificacao: 14, sinopse: "Um cientista inventa uma máquina do tempo e acidentalmente viaja para o passado, mudando eventos cruciais da história, e agora deve consertar o que quebrou.", categorias: ["Ficção Científica", "Aventura"], plano_minimo: "premium" },
+            { id: 16, titulo: "O Herói Perdido", capa: "https://placehold.co/400x600/e50914/ffffff?text=Heroi+Perdido", classificacao: 12, sinopse: "Um herói de guerra, desaparecido há anos, é encontrado em um estado de amnésia, e deve descobrir seu passado para salvar o futuro.", categorias: ["Aventura", "Fantasia"], plano_minimo: "basic" },
+            { id: 17, titulo: "O Espadachim da Noite", capa: "https://placehold.co/400x600/e50914/ffffff?text=Espadachim+Noite", classificacao: 16, sinopse: "Um mestre espadachim cego viaja por um Japão feudal, buscando vingança contra o senhor da guerra que destruiu seu clã.", categorias: ["Ação", "Histórico"], plano_minimo: "premium" },
+            { id: 18, titulo: "O Parque dos Unicórnios", capa: "https://placehold.co/400x600/e50914/ffffff?text=Parque+Unicórnios", classificacao: 0, sinopse: "Um grupo de crianças descobre um parque escondido onde unicórnios e outras criaturas mágicas vivem. Eles devem protegê-lo de um vilão ganancioso.", categorias: ["Animação", "Família"], plano_minimo: "basic" },
+            { id: 19, titulo: "A Semente do Amanhã", capa: "https://placehold.co/400x600/e50914/ffffff?text=Semente+Amanhã", classificacao: 10, sinopse: "Em um futuro pós-apocalíptico, uma jovem é encarregada de plantar a última semente da árvore da vida, em uma jornada de esperança e sobrevivência.", categorias: ["Ficção Científica", "Aventura"], plano_minimo: "basic" },
+            { id: 20, titulo: "A Floresta Encantada", capa: "https://placehold.co/400x600/e50914/ffffff?text=Floresta+Encantada", classificacao: 0, sinopse: "Um conto de fadas sobre uma princesa que, ao se perder na floresta encantada, faz amizade com criaturas mágicas para encontrar o caminho de casa.", categorias: ["Animação", "Fantasia", "Família"], plano_minimo: "basic" },
+        ];
+
+        // Mapeia categorias únicas para criar as seções
+        const categoriasUnicas = [...new Set(filmesCatalogo.flatMap(filme => filme.categorias))];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const mainContent = document.getElementById('main-content');
+            const searchBar = document.getElementById('search-bar');
+            const perfilIcone = document.getElementById('perfil-icone');
+            const perfilNome = document.getElementById('perfil-nome');
+            const filmeModal = document.getElementById('filme-modal');
+            const closeModalBtn = document.getElementById('close-modal');
+            const modalTitulo = document.getElementById('modal-titulo');
+            const modalCapa = document.getElementById('modal-capa');
+            const modalSinopse = document.getElementById('modal-sinopse');
+            const modalClassificacao = document.getElementById('modal-classificacao');
+            const modalQualidade = document.getElementById('modal-qualidade');
+            const ratingStars = document.getElementById('rating-stars');
+            const playButton = document.getElementById('play-button');
+            
+            // Pega o plano e o perfil da URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const plano = urlParams.get('plano');
+            const perfilString = urlParams.get('perfil');
+
+            if (!plano || !perfilString) {
+                // Se não houver plano ou perfil na URL, redireciona para a página inicial
+                window.location.href = 'index.html';
+                return;
+            }
+
+            const perfil = JSON.parse(decodeURIComponent(perfilString));
+            const idade = calcularIdade(perfil.nascimento);
+            
+            // Exibe as informações do perfil no cabeçalho
+            perfilIcone.src = perfil.icone;
+            perfilNome.textContent = perfil.nome;
+
+            // Função para renderizar os filmes na tela
+            function renderizarFilmes(query = '') {
+                mainContent.innerHTML = '';
+                
+                // Filtra os filmes com base na idade e na busca
+                const filmesFiltrados = filmesCatalogo.filter(filme => {
+                    const tituloLowerCase = filme.titulo.toLowerCase();
+                    const queryLowerCase = query.toLowerCase();
+
+                    // Verifica se a idade do perfil permite ver o filme
+                    const idadePermitida = idade >= filme.classificacao;
+                    
+                    // Verifica se a busca corresponde ao título do filme
+                    const buscaCorresponde = tituloLowerCase.includes(queryLowerCase);
+
+                    return idadePermitida && buscaCorresponde;
+                });
+
+                if (filmesFiltrados.length > 0) {
+                    // Renderiza o carrossel de filmes "Recomendados para Você"
+                    criarSecaoDeFilmes('Recomendados para Você', filmesFiltrados);
+                    
+                    // Se não houver busca, renderiza as categorias completas
+                    if (query === '') {
+                        categoriasUnicas.forEach(categoria => {
+                            const filmesDaCategoria = filmesFiltrados.filter(filme => filme.categorias.includes(categoria));
+                            if (filmesDaCategoria.length > 0) {
+                                criarSecaoDeFilmes(categoria, filmesDaCategoria);
+                            }
+                        });
+                    }
+                } else {
+                    const noResults = document.createElement('p');
+                    noResults.textContent = "Nenhum resultado encontrado para a sua busca ou perfil.";
+                    noResults.classList.add('text-xl', 'text-gray-400', 'text-center', 'mt-10');
+                    mainContent.appendChild(noResults);
+                }
+            }
+
+            // Função que cria uma seção de carrossel de filmes
+            function criarSecaoDeFilmes(titulo, filmes) {
+                const section = document.createElement('section');
+                section.classList.add('mb-8');
+                section.innerHTML = `
+                    <h2 class="text-3xl font-bold text-gray-200 mb-4">${titulo}</h2>
+                    <div class="carousel-container flex gap-4"></div>
+                `;
+                const container = section.querySelector('.carousel-container');
+
+                filmes.forEach(filme => {
+                    const filmeCard = document.createElement('div');
+                    filmeCard.classList.add('filme-card', 'bg-gray-800', 'rounded-lg', 'overflow-hidden', 'flex-shrink-0', 'w-60', 'cursor-pointer');
+                    filmeCard.innerHTML = `
+                        <img src="${filme.capa}" alt="Capa do filme ${filme.titulo}" class="w-full h-80 object-cover">
+                        <div class="p-4 text-center">
+                            <h3 class="text-lg font-bold truncate">${filme.titulo}</h3>
+                            <p class="text-sm text-gray-400 mt-1">Classificação: ${filme.classificacao === 0 ? 'Livre' : filme.classificacao + ' anos'}</p>
+                        </div>
+                    `;
+                    // Adiciona o evento de clique para abrir o modal
+                    filmeCard.addEventListener('click', () => mostrarDetalhesDoFilme(filme));
+                    container.appendChild(filmeCard);
+                });
+                mainContent.appendChild(section);
+            }
+
+            // Função para mostrar os detalhes do filme no modal
+            function mostrarDetalhesDoFilme(filme) {
+                modalTitulo.textContent = filme.titulo;
+                modalCapa.src = filme.capa;
+                modalSinopse.textContent = filme.sinopse;
+                modalClassificacao.textContent = `Classificação: ${filme.classificacao === 0 ? 'Livre' : filme.classificacao + ' anos'}`;
+                
+                // Exibe a qualidade de acordo com o plano do usuário
+                let qualidadeTexto = '';
+                if (plano === 'basic') {
+                    if (filme.plano_minimo === 'basic') {
+                        qualidadeTexto = 'Qualidade Padrão';
+                    } else if (filme.plano_minimo === 'premium') {
+                        qualidadeTexto = 'Disponível em HD no plano Premium.';
+                    } else if (filme.plano_minimo === 'gold') {
+                        qualidadeTexto = 'Disponível em 4K no plano Gold.';
+                    }
+                } else if (plano === 'premium') {
+                    if (filme.plano_minimo === 'basic' || filme.plano_minimo === 'premium') {
+                        qualidadeTexto = 'Qualidade HD';
+                    } else if (filme.plano_minimo === 'gold') {
+                        qualidadeTexto = 'Disponível em 4K no plano Gold.';
+                    }
+                } else if (plano === 'gold') {
+                    qualidadeTexto = 'Qualidade 4K Ultra HD';
+                }
+                modalQualidade.textContent = qualidadeTexto;
+
+                // Limpa as estrelas de avaliação e as recria
+                ratingStars.innerHTML = '';
+                for (let i = 1; i <= 5; i++) {
+                    const star = document.createElement('span');
+                    star.textContent = '★'; // Estrela simples, pode ser substituída por SVG
+                    star.classList.add('text-gray-500', 'hover:text-yellow-400', 'transition-colors', 'duration-200');
+                    star.dataset.value = i;
+                    star.addEventListener('click', () => {
+                        // Lógica de avaliação: muda a cor das estrelas
+                        document.querySelectorAll('#rating-stars span').forEach(s => {
+                            if (parseInt(s.dataset.value) <= i) {
+                                s.classList.remove('text-gray-500');
+                                s.classList.add('text-yellow-400');
+                            } else {
+                                s.classList.remove('text-yellow-400');
+                                s.classList.add('text-gray-500');
+                            }
+                        });
+                        // Use um modal ou uma mensagem na UI em vez de alert()
+                        console.log(`Você avaliou "${filme.titulo}" com ${i} estrelas!`);
+                    });
+                    ratingStars.appendChild(star);
+                }
+                
+                filmeModal.style.display = 'flex';
+            }
+
+            // Evento para fechar o modal
+            closeModalBtn.addEventListener('click', () => {
+                filmeModal.style.display = 'none';
+            });
+
+            // Evento para a barra de pesquisa
+            searchBar.addEventListener('input', (e) => {
+                renderizarFilmes(e.target.value);
+            });
+
+            // Renderiza os filmes na carga inicial da página
+            renderizarFilmes();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NelFlix - Escolha de Perfil</title>
+    <!-- Inclui o Tailwind CSS para um design moderno e responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilo personalizado para a fonte */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Estilos para o popup de adicionar perfil */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background-color: #1f2937;
+            padding: 2rem;
+            border-radius: 1rem;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Efeito de hover nos ícones de perfil */
+        .profile-icon {
+            filter: grayscale(100%);
+            transition: filter 0.3s ease;
+        }
+        .profile-icon:hover, .profile-icon.selected {
+            filter: grayscale(0%);
+            border-color: #ef4444 !important;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- Container principal da página de perfis -->
+    <div class="max-w-4xl w-full mx-auto text-center">
+        <h1 class="text-5xl md:text-6xl font-bold text-red-600 mb-6">Quem está assistindo?</h1>
+
+        <!-- Container para os perfis -->
+        <div id="perfis-container" class="flex flex-wrap justify-center gap-8 mt-12">
+            <!-- Os cards de perfil serão inseridos aqui pelo JavaScript -->
+        </div>
+
+        <!-- Botão para adicionar novo perfil -->
+        <button id="add-perfil-btn" class="mt-12 text-gray-400 hover:text-red-500 transition-colors duration-200">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+            </svg>
+            <span class="text-xl">Adicionar Perfil</span>
+        </button>
+    </div>
+
+    <!-- Modal para adicionar/editar perfil -->
+    <div id="perfil-modal" class="modal">
+        <div class="modal-content text-left">
+            <h2 id="modal-title" class="text-2xl font-bold mb-4">Novo Perfil</h2>
+            <form id="perfil-form" class="space-y-4">
+                <div>
+                    <label for="nome" class="block text-gray-300">Nome:</label>
+                    <input type="text" id="nome" name="nome" required class="w-full mt-1 p-2 bg-gray-700 rounded-md border border-gray-600 focus:outline-none focus:border-red-500">
+                </div>
+                <div>
+                    <label for="nascimento" class="block text-gray-300">Data de Nascimento:</label>
+                    <input type="date" id="nascimento" name="nascimento" required class="w-full mt-1 p-2 bg-gray-700 rounded-md border border-gray-600 focus:outline-none focus:border-red-500">
+                </div>
+                <div>
+                    <label for="icone" class="block text-gray-300">Ícone:</label>
+                    <div id="icon-grid" class="grid grid-cols-4 sm:grid-cols-5 gap-4 mt-2">
+                        <!-- Ícones de exemplo. Você pode substituí-los ou adicionar mais aqui. -->
+                        <img src="https://i.pinimg.com/474x/61/54/76/61547625e01d8daf941aae3ffb37f653.jpg" data-icon="icon-1" class="profile-icon w-16 h-16 rounded-full cursor-pointer border-2 border-transparent hover:border-red-500 transition-all duration-200" alt="Ícone de Perfil 1">
+                        <img src="https://i.pinimg.com/564x/a4/c6/5f/a4c65f709d4c0cb1b4329c12beb9cd78.jpg" data-icon="icon-2" class="profile-icon w-16 h-16 rounded-full cursor-pointer border-2 border-transparent hover:border-red-500 transition-all duration-200" alt="Ícone de Perfil 2">
+                        <img src="https://i.pinimg.com/564x/b2/a0/29/b2a029a6c2757e9d3a09265e3d07d49d.jpg" data-icon="icon-3" class="profile-icon w-16 h-16 rounded-full cursor-pointer border-2 border-transparent hover:border-red-500 transition-all duration-200" alt="Ícone de Perfil 3">
+                        <img src="https://wallpapers.com/images/hd/netflix-profile-pictures-1000-x-1000-w3lqr61qe57e9yt8.jpg" data-icon="icon-4" class="profile-icon w-16 h-16 rounded-full cursor-pointer border-2 border-transparent hover:border-red-500 transition-all duration-200" alt="Ícone de Perfil 4">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQnJyX5eST1fD2JJqOz9JIO_mFXK0a5rC95G2y9rzj3irTqVQctjuoUIsT8bfTme7SXX4&usqp=CAU" data-icon="icon-5" class="profile-icon w-16 h-16 rounded-full cursor-pointer border-2 border-transparent hover:border-red-500 transition-all duration-200" alt="Ícone de Perfil 5">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcShKmZBk_E-FI8NzJH7yRpS0KhIKRYexAK0LA&s" data-icon="icon-6" class="profile-icon w-16 h-16 rounded-full cursor-pointer border-2 border-transparent hover:border-red-500 transition-all duration-200" alt="Ícone de Perfil 6">
+                        <img src="https://i.pinimg.com/736x/ec/74/7a/ec747a688a5d6232663caaf114bad1c3.jpg" data-icon="icon-7" class="profile-icon w-16 h-16 rounded-full cursor-pointer border-2 border-transparent hover:border-red-500 transition-all duration-200" alt="Ícone de Perfil 7">
+                        <img src="https://loodibee.com/wp-content/uploads/Netflix-avatar-7.png" data-icon="icon-8" class="profile-icon w-16 h-16 rounded-full cursor-pointer border-2 border-transparent hover:border-red-500 transition-all duration-200" alt="Ícone de Perfil 8">
+                        <img src="https://loodibee.com/wp-content/uploads/Netflix-avatar-9.png" data-icon="icon-9" class="profile-icon w-16 h-16 rounded-full cursor-pointer border-2 border-transparent hover:border-red-500 transition-all duration-200" alt="Ícone de Perfil 9">
+                        <img src="https://loodibee.com/wp-content/uploads/Netflix-avatar-5.png" data-icon="icon-10" class="profile-icon w-16 h-16 rounded-full cursor-pointer border-2 border-transparent hover:border-red-500 transition-all duration-200" alt="Ícone de Perfil 10">
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-4 mt-6">
+                    <button type="button" id="cancel-btn" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-full transition-colors duration-300">Cancelar</button>
+                    <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-full transition-colors duration-300">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const perfisContainer = document.getElementById('perfis-container');
+            const addPerfilBtn = document.getElementById('add-perfil-btn');
+            const perfilModal = document.getElementById('perfil-modal');
+            const perfilForm = document.getElementById('perfil-form');
+            const modalTitle = document.getElementById('modal-title');
+            const cancelBtn = document.getElementById('cancel-btn');
+            const icones = document.querySelectorAll('.profile-icon');
+            let selectedIcon = '';
+            
+            // Carrega perfis do localStorage ou cria uma lista vazia
+            let perfis = JSON.parse(localStorage.getItem('nelflixPerfis')) || [];
+
+            // Adiciona evento de clique para cada ícone
+            icones.forEach(icone => {
+                icone.addEventListener('click', () => {
+                    icones.forEach(i => i.classList.remove('selected', 'border-red-500', 'border-4'));
+                    icone.classList.add('selected', 'border-red-500', 'border-4');
+                    selectedIcon = icone.getAttribute('src');
+                });
+            });
+
+            // Função para salvar perfis no localStorage
+            function salvarPerfis() {
+                localStorage.setItem('nelflixPerfis', JSON.stringify(perfis));
+            }
+
+            // Função para renderizar os perfis na tela
+            function renderizarPerfis() {
+                perfisContainer.innerHTML = '';
+                perfis.forEach(perfil => {
+                    const perfilCard = document.createElement('div');
+                    perfilCard.classList.add('flex', 'flex-col', 'items-center', 'space-y-2', 'cursor-pointer', 'group');
+                    perfilCard.innerHTML = `
+                        <img src="${perfil.icone}" alt="Ícone de Perfil" class="w-32 h-32 rounded-full border-2 border-transparent group-hover:border-red-600 transition-all duration-300">
+                        <span class="text-lg font-semibold group-hover:text-red-500 transition-colors">${perfil.nome}</span>
+                    `;
+                    perfilCard.addEventListener('click', () => {
+                        const urlParams = new URLSearchParams(window.location.search);
+                        const plano = urlParams.get('plano');
+                        // Redireciona para a página de filmes, passando o plano e o perfil
+                        window.location.href = `filmes.html?plano=${plano}&perfil=${encodeURIComponent(JSON.stringify(perfil))}`;
+                    });
+                    perfisContainer.appendChild(perfilCard);
+                });
+            }
+
+            // Abre o modal para adicionar um novo perfil
+            addPerfilBtn.addEventListener('click', () => {
+                perfilForm.reset();
+                modalTitle.textContent = 'Novo Perfil';
+                selectedIcon = '';
+                icones.forEach(i => i.classList.remove('selected', 'border-red-500', 'border-4'));
+                perfilModal.style.display = 'flex';
+            });
+
+            // Fecha o modal
+            cancelBtn.addEventListener('click', () => {
+                perfilModal.style.display = 'none';
+            });
+
+            // Lida com o envio do formulário
+            perfilForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const nome = document.getElementById('nome').value;
+                const nascimento = document.getElementById('nascimento').value;
+
+                if (selectedIcon) {
+                    const novoPerfil = {
+                        id: Date.now(),
+                        nome: nome,
+                        nascimento: nascimento,
+                        icone: selectedIcon
+                    };
+                    perfis.push(novoPerfil);
+                    salvarPerfis();
+                    renderizarPerfis();
+                    perfilModal.style.display = 'none';
+                } else {
+                    // Use um modal ou uma mensagem na UI em vez de alert()
+                    console.error('Por favor, selecione um ícone.');
+                }
+            });
+
+            // Renderiza os perfis quando a página carrega
+            renderizarPerfis();
+        });
+    </script>
+</body>
+</html>
